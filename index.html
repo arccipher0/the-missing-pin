@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100e0c" />
+    <title>The Missing Pin · Play the music box</title>
+    <meta name="description" content="Wind the brass cylinder, listen for the missing note and fit the ruby to complete the phrase.">
+    <meta property="og:title" content="The Missing Pin · Play the music box">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="Wind the brass cylinder, listen for the missing note and fit the ruby to complete the phrase.">
+    <meta property="og:url" content="https://arccipher0.github.io/the-missing-pin/">
+    <meta property="og:image" content="https://arccipher0.github.io/the-missing-pin/docs/instrument.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141011'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23edc486' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23edc486'/%3E%3C/svg%3E">
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      html {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #100e0c;
+        color: #fcf2dd;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+        font:
+          15px -apple-system,
+          BlinkMacSystemFont,
+          Arial,
+          sans-serif;
+      }
+      body {
+        --gold: #efd09c;
+        --serif: "Iowan Old Style", "Baskerville", "Times New Roman", serif;
+        --pad: clamp(22px, 4.1vw, 80px);
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        border: 0;
+        background: none;
+        white-space: nowrap;
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0;
+        transition:
+          background 0.22s,
+          color 0.22s,
+          opacity 0.2s;
+      }
+      button:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid #f7d08b;
+        outline-offset: 4px;
+      }
+      svg {
+        height: 21px;
+        width: 21px;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex: none;
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      #stage.grabbing {
+        cursor: grabbing;
+      }
+      #scene,
+      #light {
+        position: absolute;
+        display: block;
+        pointer-events: none;
+      }
+      #light {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        mix-blend-mode: screen;
+      }
+      main {
+        position: absolute;
+        inset: 0;
+        isolation: isolate;
+        background: #0c0908;
+        overflow: hidden;
+      }
+      main:after {
+        position: absolute;
+        content: "";
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        background:
+          linear-gradient(
+            to bottom,
+            #090907bb,
+            transparent 20%,
+            transparent 65%,
+            #08070745 75%,
+            #0a0807eb 97%
+          ),
+          radial-gradient(ellipse at center, transparent 46%, #110e0c33);
+      }
+      header,
+      footer {
+        position: absolute;
+        z-index: 3;
+        left: var(--pad);
+        right: var(--pad);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        text-shadow: 0 1px 12px #0807069c;
+      }
+      header {
+        top: max(4.6vh, env(safe-area-inset-top), 22px);
+        align-items: flex-start;
+      }
+      header button,
+      footer button,
+      #roll {
+        pointer-events: auto;
+      }
+      h1 {
+        font: 400 clamp(33px, 3.6vw, 70px)/0.98 var(--serif);
+        letter-spacing: -0.045em;
+        margin: 0;
+      }
+      h1 i {
+        font-weight: 400;
+      }
+      header .cap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 12px 0 0;
+        color: var(--gold);
+      }
+      .cap {
+        font:
+          500 10px/1.2 -apple-system,
+          Arial,
+          sans-serif;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+      }
+      .cap:before {
+        content: "";
+        height: 1px;
+        width: 24px;
+        background: #dfbd81aa;
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+      }
+      .icon:hover {
+        background: #fce5b51a;
+        color: #ffe1a9;
+      }
+      footer {
+        bottom: max(3.9vh, env(safe-area-inset-bottom), 24px);
+        flex-direction: column;
+        gap: 18px;
+      }
+      #hint {
+        font: italic clamp(17px, 1.8vw, 29px)/1.1 var(--serif);
+        text-align: center;
+        margin: 0;
+        text-shadow:
+          0 1px 8px #080604,
+          0 1px 18px #080604;
+        min-height: 1.15em;
+        transition: opacity 0.34s;
+      }
+      .panel {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: clamp(13px, 2.15vw, 40px);
+        padding-top: 18px;
+        border-top: 1px solid #ffe6bc45;
+      }
+      #run {
+        background: #fae9c8;
+        color: #221b14;
+        height: 49px;
+        padding: 0 22px;
+        border-radius: 50px;
+        min-width: 136px;
+        font-size: 15px;
+        font-weight: 550;
+      }
+      #run svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+        stroke: none;
+      }
+      #run:hover {
+        background: #fff5df;
+      }
+      #pin {
+        height: 48px;
+        border: 1px solid #f9db9b66;
+        border-radius: 28px;
+        padding: 0 22px;
+        background: #170e0680;
+        min-width: 146px;
+        font-size: 15px;
+      }
+      #pin:hover {
+        background: #efd09c26;
+      }
+      #pin:disabled {
+        cursor: progress;
+        opacity: 0.65;
+      }
+      .ruby {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        background: radial-gradient(
+          circle at 37% 24%,
+          #fff 0%,
+          #fc7470 11%,
+          #c20626 32%,
+          #530011 68%,
+          #d14123 95%
+        );
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 1px #cb9e5a,
+          0 0 10px #ed435234;
+      }
+      #speed {
+        font: 17px var(--serif);
+        color: var(--gold);
+        min-width: 45px;
+        min-height: 44px;
+      }
+      #roll {
+        min-width: 72px;
+        flex: 1;
+        height: 49px;
+        touch-action: none;
+        cursor: ew-resize;
+        position: relative;
+      }
+      #roll canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #note {
+        font: 24px var(--serif);
+        font-variant-numeric: tabular-nums;
+        min-width: 47px;
+        text-align: center;
+        color: #ffe9c1;
+      }
+      #reset {
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+      }
+      #reset:hover {
+        background: #ffffff15;
+      }
+      #dialog {
+        position: fixed;
+        z-index: 7;
+        display: grid;
+        inset: 0;
+        background: #0907059c;
+        place-items: center;
+        padding: 18px;
+        backdrop-filter: blur(12px);
+        pointer-events: auto;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .card {
+        position: relative;
+        max-width: 480px;
+        width: 100%;
+        padding: 38px 38px 30px;
+        background: linear-gradient(135deg, #30231b, #130f0d);
+        border: 1px solid #dcb98661;
+        box-shadow: 0 24px 90px #0007;
+        border-radius: 15px;
+        max-height: 94dvh;
+        overflow: auto;
+      }
+      .card h2 {
+        font: 36px/1 var(--serif);
+        letter-spacing: -0.03em;
+        margin: 0 0 23px;
+      }
+      .card p {
+        color: #d1c6b4;
+        line-height: 1.5;
+        margin: 13px 0;
+        font-size: 15px;
+      }
+      .card b {
+        color: #fff5e4;
+        font-weight: 550;
+      }
+      .card small {
+        display: block;
+        border-top: 1px solid #efd09c36;
+        margin-top: 20px;
+        padding-top: 16px;
+        color: #d5b988;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      #close {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #stage {
+          top: 11%;
+          bottom: 20%;
+        }
+        #stage:after {
+          content: "";
+          position: absolute;
+          pointer-events: none;
+          inset: 0;
+          background: linear-gradient(
+            #0c0908 0%,
+            transparent 9%,
+            transparent 90%,
+            #0c0908
+          );
+        }
+        main:after {
+          background: linear-gradient(0deg, #0c0908 0%, transparent 26%);
+        }
+        header {
+          align-items: center;
+        }
+        header .cap {
+          font-size: 9px;
+          letter-spacing: 0.15em;
+        }
+        footer {
+          bottom: max(23px, env(safe-area-inset-bottom));
+          gap: 11px;
+        }
+        .panel {
+          display: grid;
+          grid-template-columns: auto 1fr auto auto;
+          grid-template-rows: 44px 48px;
+          gap: 9px 12px;
+          padding: 0;
+          border: 0;
+        }
+        #roll {
+          grid-row: 1;
+          grid-column: 1/4;
+        }
+        #note {
+          grid-row: 1;
+          grid-column: 4;
+          font-size: 20px;
+          min-width: 39px;
+        }
+        #run,
+        #pin {
+          padding: 0 13px;
+          min-width: 0;
+          font-size: 14px;
+          gap: 8px;
+          height: 44px;
+        }
+        #reset {
+          grid-row: 2;
+          grid-column: 4;
+          width: 38px;
+        }
+        #speed {
+          min-width: 34px;
+        }
+        #hint {
+          font-size: 20px;
+        }
+        .tools {
+          gap: 0;
+        }
+        .icon {
+          width: 36px;
+        }
+        body {
+          --pad: 4.8vw;
+        }
+        h1 {
+          font-size: clamp(27px, 7.6vw, 44px);
+        }
+      }
+      @media (max-width: 525px) {
+        .tools svg {
+          height: 19px;
+          width: 19px;
+        }
+        .tools {
+          margin-right: -6px;
+        }
+        .panel {
+          column-gap: 8px;
+        }
+        #hint {
+          font-size: 17px;
+        }
+        #run,
+        #pin {
+          font-size: 13px;
+          padding: 0 11px;
+        }
+        #note {
+          font-size: 19px;
+        }
+        .card {
+          padding: 30px 25px;
+        }
+        #stage {
+          top: 13%;
+          bottom: 22%;
+          overflow: hidden;
+        }
+      }
+      @media (max-height: 560px) and (orientation: landscape) {
+        header {
+          top: 10px;
+        }
+        header .cap {
+          display: none;
+        }
+        footer {
+          bottom: 10px;
+          gap: 5px;
+        }
+        .panel {
+          padding-top: 4px;
+        }
+        #hint {
+          font-size: 16px;
+        }
+        #run,
+        #pin {
+          height: 37px;
+          font-size: 13px;
+          min-width: 102px;
+          padding: 0 12px;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        #roll {
+          height: 40px;
+        }
+        .panel {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 370px) {
+        .tools .icon {
+          width: 31px;
+        }
+        #run,
+        #pin {
+          padding: 0 8px;
+          gap: 5px;
+        }
+        #reset {
+          width: 32px;
+        }
+        #pin span {
+          font-size: 12px;
+        }
+        #stage {
+          bottom: 26%;
+        }
+        footer {
+          gap: 4px;
+        }
+      }
+      #lens {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        border-radius: 50%;
+        outline: 1px solid #f7d59b;
+        box-shadow:
+          0 0 0 3px #241709,
+          0 0 0 4px #a47b48,
+          0 7px 24px 6px #000a;
+      }
+      #inspect[aria-pressed="true"] {
+        background: #f3d39326;
+        color: #ffd68d;
+      }
+      @media (max-width: 370px) {
+        #expand {
+          display: none;
+        }
+        #run {
+          font-size: 12px;
+        }
+      }
+    </style>
+    <link rel="preload" as="image" href="Opening.jpg">
+  </head>
+  <body>
+    <main>
+      <div
+        id="stage"
+        aria-label="Turn the cylinder by dragging, fit the pin, or pluck the comb"
+      >
+        <canvas id="scene" width="3840" height="2400"></canvas
+        ><canvas id="light"></canvas><canvas id="lens" hidden></canvas>
+      </div>
+      <header>
+        <div>
+          <h1>The <i>Missing</i> Pin</h1>
+          <div class="cap">A 31-tooth music box</div>
+        </div>
+        <div class="tools">
+          <button
+            class="icon"
+            id="inspect"
+            title="Loupe · Z"
+            aria-pressed="false"
+            aria-label="Inspect with loupe"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.8" />
+              <path d="m16 16 5 5M8 10.5h5m-2.5-2.5v5" />
+            </svg>
+          </button>
+          <button class="icon" id="volume" aria-label="Mute" title="Sound · M">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <g id="waves"><path d="M15.6 9q3 3 0 6M18.5 6q5.7 6 0 12" /></g>
+              <path id="muted" hidden d="m16 10 5 5m0-5-5 5" />
+            </svg>
+          </button>
+          <button
+            class="icon"
+            id="info"
+            aria-label="How to play"
+            title="How to play · ?"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M9.4 9a2.65 2.65 0 1 1 4.1 2.2q-1.5.8-1.5 2.4M12 16.8v.1"
+              />
+            </svg>
+          </button>
+          <button
+            class="icon"
+            id="expand"
+            aria-label="Full screen"
+            title="Full screen"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <p id="hint" aria-live="polite">
+          Listen once. Then drag the ruby into place.
+        </p>
+        <div class="panel">
+          <button id="run">
+            <svg viewBox="0 0 20 20">
+              <path id="glyph" d="M5 2L18 10 5 18Z" /></svg
+            ><span>Hear the gap</span>
+          </button>
+          <button id="pin"><i class="ruby"></i><span>Fit the pin</span></button>
+          <div
+            id="roll"
+            tabindex="0"
+            role="slider"
+            aria-label="Turn the cylinder"
+            aria-valuemin="0"
+            aria-valuemax="360"
+            aria-valuenow="0"
+            title="Drag to turn · reverse to rewind"
+          >
+            <canvas id="scale"></canvas>
+          </div>
+          <output id="note" aria-label="Last note">—</output>
+          <button
+            id="speed"
+            title="Change turning speed"
+            aria-label="Change speed"
+          >
+            1×
+          </button>
+          <button
+            id="reset"
+            aria-label="Reset to the opening"
+            title="Reset · R"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5v6h6M4.4 10.7a8 8 0 1 1 1.3 6" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+      <div id="dialog" hidden>
+        <div
+          class="card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guide"
+        >
+          <button class="icon" id="close" aria-label="Close instructions">
+            <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg>
+          </button>
+          <h2 id="guide">Play by hand</h2>
+          <p>
+            <b>Listen.</b> Hear the unfinished phrase, then drag the ruby down
+            into its socket or tap it. The same six notes lead into a seventh.
+            Lift the pin to compare again.
+          </p>
+          <p>
+            <b>Wind.</b> Drag down the brass or across the score. A pin makes a
+            sound when it lets go of a tooth. Wind backwards to return in
+            silence. Tap the brass to play or pause.
+          </p>
+          <p>
+            <b>Pluck.</b> Tap or sweep across the silver comb. Press B to damp
+            the ringing steel. Use the magnifier to examine the engraving while
+            it turns.
+          </p>
+          <small
+            >Space to play or pause · Shift + Space for the full empty turn · Z
+            for the loupe · P to fit or remove · ← → to turn · A S D F G H J K L
+            to pluck · M to mute · R to reset</small
+          >
+        </div>
+      </div>
+    </main>
+    <script src="src/data.js"></script>
+    <script src="src/sound.js"></script>
+    <script src="src/decoder.js"></script>
+    <script src="src/player.js"></script>
+  </body>
+</html>

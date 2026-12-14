@@ -1,0 +1,4 @@
+reels/*.js binary linguist-generated=true
+src/data.js linguist-generated=true
+*.jpg binary
+*.gif binary
