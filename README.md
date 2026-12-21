@@ -60,4 +60,4 @@ This repository contains the browser instrument and web media. Blender productio
 
 ---
 
-A self-directed piece by **Austin C.** made with AI assistance. Built with Blender Cycles, JavaScript, Canvas, WebCodecs and Web Audio.
+A self-directed piece by **Austin C.**. Built with Blender Cycles, JavaScript, Canvas, WebCodecs and Web Audio.
